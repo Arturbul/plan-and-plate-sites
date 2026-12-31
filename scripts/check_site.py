@@ -14,6 +14,11 @@ class Links(HTMLParser):
 
     def handle_starttag(self, tag, attrs):
         values = dict(attrs)
+        if tag in {"base", "form", "input", "script", "iframe", "object", "embed"} or any(
+            name.startswith("on") or name in {"src", "srcset", "ping", "action", "http-equiv"}
+            for name in values
+        ):
+            raise ValueError(f"Unexpected active content on <{tag}>")
         if tag == "html":
             self.language = values.get("lang")
         if "href" in values:
@@ -27,18 +32,12 @@ pages = [Path("index.html")] + [
     Path(lang, section, "index.html")
     for lang in ("pl", "en") for section in sections
 ]
-output = Path("_site").resolve()
-output.mkdir()
-for path in pages + [Path("style.css")]:
-    if path.resolve() != Path.cwd() / path:
-        raise ValueError(f"Unexpected symlink: {path}")
-    (output / path).parent.mkdir(parents=True, exist_ok=True)
-    copyfile(path, output / path)
 
-count = 0
-for path in pages:
+
+def check_links(output, path):
     document = Links()
     document.feed((output / path).read_text(encoding="utf-8"))
+    document.close()
     language = "en" if path.parts[0] == "en" else "pl"
     if document.language != language or not document.alternate:
         raise ValueError(f"Invalid language navigation: {path}")
@@ -47,16 +46,30 @@ for path in pages:
         if url.scheme == "mailto":
             continue
         if url.scheme or url.netloc or url.path.startswith("/"):
-            raise ValueError(f"Expected project-relative link in {path}: {href}")
+            raise ValueError(f"Expected project-relative link in {path}")
         target = (output / path.parent / url.path).resolve()
         if target.is_dir():
             target /= "index.html"
         if not target.is_relative_to(output) or not target.is_file():
-            raise ValueError(f"Broken link in {path}: {href}")
+            raise ValueError(f"Broken link in {path}")
         if href == document.alternate:
             other = "pl" if language == "en" else "en"
             expected = output / other / Path(*path.parts[1:-1]) / "index.html"
             if target != expected:
                 raise ValueError(f"Incorrect translation in {path}")
-        count += 1
-print(f"Verified {count} internal links across {len(pages)} pages")
+    return sum(not link.startswith("mailto:") for link in document.links)
+
+
+def stage(output):
+    output.mkdir()
+    for path in pages + [Path("style.css")]:
+        if path.resolve() != Path.cwd() / path:
+            raise ValueError(f"Unexpected symlink: {path}")
+        (output / path).parent.mkdir(parents=True, exist_ok=True)
+        copyfile(path, output / path)
+    count = sum(check_links(output, path) for path in pages)
+    print(f"Verified {count} internal links across {len(pages)} pages")
+
+
+if __name__ == "__main__":
+    stage(Path.cwd() / "_site")
