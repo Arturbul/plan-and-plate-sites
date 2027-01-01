@@ -13,6 +13,7 @@ from urllib.parse import parse_qs, urlsplit
 from playwright.sync_api import sync_playwright
 
 from check_site import pages, stage
+from check_reset import check_reset
 
 
 class QuietHandler(SimpleHTTPRequestHandler):
@@ -170,6 +171,7 @@ def main():
                     print(f"Chromium {browser.version}")
                     check_view(browser, base, 320, 640)
                     check_view(browser, base, 1440, 900)
+                    check_reset(browser, output, CONTRAST)
             finally:
                 server.shutdown()
         if args.stage:

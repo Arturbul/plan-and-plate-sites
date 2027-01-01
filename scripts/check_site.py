@@ -1,4 +1,7 @@
 """Build a clean Pages artifact and reject broken project-relative links."""
+import re
+from base64 import b64encode
+from hashlib import sha256
 from html.parser import HTMLParser
 from pathlib import Path
 from shutil import copyfile
@@ -32,6 +35,22 @@ pages = [Path("index.html")] + [
     Path(lang, section, "index.html")
     for lang in ("pl", "en") for section in sections
 ]
+reset_page = Path("reset-password/index.html")
+
+
+def check_reset_page(output):
+    """Only the isolated QA handoff may have one inline script and style."""
+    html = (output / reset_page).read_text(encoding="utf-8")
+    policy = "default-src 'none'; base-uri 'none'; form-action 'none'; img-src data:"
+    for tag in ("script", "style"):
+        body, = re.findall(f"<{tag}>(.*?)</{tag}>", html, re.DOTALL)
+        digest = b64encode(sha256(body.encode()).digest()).decode()
+        policy += f"; {tag}-src 'sha256-{digest}'"
+    expected = f'<meta http-equiv="Content-Security-Policy" content="{policy}">'
+    if expected not in html.partition("<style>")[0]:
+        raise ValueError(f"Reset page needs this CSP before its styles and script: {expected}")
+    if '<meta name="referrer" content="no-referrer">' not in html:
+        raise ValueError("Missing reset page referrer policy")
 
 
 def check_links(output, path):
@@ -62,12 +81,13 @@ def check_links(output, path):
 
 def stage(output):
     output.mkdir()
-    for path in pages + [Path("style.css")]:
+    for path in pages + [Path("style.css"), reset_page]:
         if path.resolve() != Path.cwd() / path:
             raise ValueError(f"Unexpected symlink: {path}")
         (output / path).parent.mkdir(parents=True, exist_ok=True)
         copyfile(path, output / path)
     count = sum(check_links(output, path) for path in pages)
+    check_reset_page(output)
     print(f"Verified {count} internal links across {len(pages)} pages")
 
 

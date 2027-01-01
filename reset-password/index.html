@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; img-src data:; script-src 'sha256-78gGd0S35MBvkFwjTTlcxlozSjLVv0wd3q/yZgGTLQY='; style-src 'sha256-qaQ7moVJt40OauG+Q5JBXZvfB5+vDc9dL5vfAkiCOpo='">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>Reset hasła · Plan &amp; Plate QA</title>
+  <style>
+    * { box-sizing: border-box }
+    :root { background: #fbfaf4; color: #193d33; font: 1rem/1.55 system-ui, sans-serif }
+    body { margin: auto; max-width: 62rem; padding: 0 6vw 2rem }
+    header { display: flex; align-items: center; gap: .6rem; padding: 1.15rem 0; border-bottom: 1px solid #cbd6c9 }
+    strong { font-size: 1.25rem; letter-spacing: -.05em }
+    header span { background: #fbe2cd; padding: .18rem .55rem; font-size: .78rem; font-weight: 750; border-radius: 2rem }
+    main { max-width: 31rem; margin: clamp(2rem, 9vh, 6rem) auto 0 }
+    svg { display: block; width: 5.2rem }
+    h1 { margin: 1.25rem 0 .7rem; font-size: clamp(2.2rem, 7vw, 3.2rem); line-height: 1.05; letter-spacing: -.05em; text-wrap: balance }
+    p { margin: 1rem 0; font-size: 1.08rem; text-wrap: pretty }
+    button { font: inherit; font-weight: 650; color: white; background: #193d33; border-radius: 2rem; border: 0; min-height: 48px; min-width: 48px; padding: .8rem 1.4rem; cursor: pointer }
+    #language { margin-left: auto; color: inherit; padding: .45rem; background: transparent; text-decoration: underline; text-underline-offset: .2em }
+    button:hover { background: #a64425 }
+    #language:hover { color: #a64425 }
+    :focus-visible { outline: 3px solid #ac4725; outline-offset: 4px }
+    small { display: block; margin-top: 1.7rem; padding-top: 1.2rem; border-top: 1px solid #cbd6c9; font-size: .96rem }
+    :root[lang=pl] #content [lang=en], :root[lang=en] #content [lang=pl] { display: none }
+  </style>
+</head>
+<body>
+  <header>
+    <strong>Plan &amp; Plate</strong><span>QA</span>
+    <button id="language" type="button" lang="en" aria-label="English" hidden>EN</button>
+  </header>
+  <main>
+    <svg viewBox="0 0 88 88" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round">
+      <circle cx="44" cy="44" r="44" fill="#e6eedf" stroke="none"/>
+      <path d="M32 40V29a12 12 0 0 1 24 0v11"/>
+      <rect x="23" y="36" width="42" height="32" rx="9" fill="#fbe2cd"/>
+      <path d="M44 52v6"/><circle cx="44" cy="50" r="3" fill="currentColor"/>
+    </svg>
+    <noscript>
+      <p>Włącz JavaScript i otwórz link z wiadomości ponownie na telefonie z Androidem.</p>
+      <p lang="en">Enable JavaScript and reopen the link from your email on your Android phone.</p>
+    </noscript>
+    <div id="content" hidden>
+      <h1><span lang="pl">Ustaw nowe hasło</span><span lang="en">Set a new password</span></h1>
+      <div role="status" aria-live="polite">
+        <p id="missing">
+          <span lang="pl">Brakuje pełnego linku. Otwórz go ponownie z wiadomości na telefonie z Androidem. Jeśli to nie pomoże, poproś o nowy link w aplikacji.</span>
+          <span lang="en">The link is incomplete. Reopen it from your email on your Android phone. If that doesn’t work, request a new link in the app.</span>
+        </p>
+        <p id="desktop" hidden>
+          <span lang="pl">Otwórz tę wiadomość na telefonie z Androidem, na którym masz aplikację Co jemy? QA. Wybierz link w wiadomości.</span>
+          <span lang="en">Open this email on the Android phone where you installed Plan &amp; Plate QA. Follow the link in the email.</span>
+        </p>
+        <p id="ready" hidden>
+          <span lang="pl">Otwórz Co jemy? QA na tym telefonie. Nowe hasło wpiszesz w aplikacji.</span>
+          <span lang="en">Open Plan &amp; Plate QA on this phone. You’ll enter your new password in the app.</span>
+        </p>
+        <p id="help" hidden>
+          <span lang="pl">Dokończ zmianę hasła w aplikacji. Jeśli się nie otworzyła, upewnij się, że masz Co jemy? QA. Ponownie otwórz oryginalny link z e-maila w Chrome na Androidzie.</span>
+          <span lang="en">Finish in the app. If it didn’t open, make sure Plan &amp; Plate QA is installed. Reopen the original email link in Chrome on Android.</span>
+        </p>
+      </div>
+      <button id="open" type="button" hidden><span lang="pl">Otwórz aplikację</span><span lang="en">Open the app</span></button>
+      <small>
+        <span lang="pl">Nie udostępniaj linku. Jeśli nie prosisz o zmianę hasła, zamknij tę stronę.</span>
+        <span lang="en">Keep the link private. If you didn’t request a password reset, close this page.</span>
+      </small>
+    </div>
+  </main>
+  <script>
+    (() => {
+      "use strict";
+      const address = "https://arturbul.github.io/plan-and-plate-sites/reset-password/";
+      const language = document.getElementById("language");
+      const launch = document.getElementById("open");
+      function translate(english) {
+        document.documentElement.lang = english ? "en" : "pl";
+        document.title = (english ? "Password reset" : "Reset hasła") + " · Plan & Plate QA";
+        language.lang = english ? "pl" : "en";
+        language.textContent = english ? "PL" : "EN";
+        language.setAttribute("aria-label", english ? "Polski" : "English");
+      }
+      function show(id) {
+        for (const p of document.querySelectorAll("[role=status] p")) p.hidden = p.id !== id;
+        launch.hidden = id !== "ready";
+      }
+      function takeFragment() {
+        const hash = location.hash;
+        const canonical = location.href.split("#", 1)[0] === address;
+        // Never keep a clickable credential in the address bar, DOM or browser storage.
+        history.replaceState(null, "", location.pathname);
+        if (!canonical || self !== top || hash.length > 2048) return "";
+        const format = /^#userId=([0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12})&token=(?:[A-Za-z0-9]|%2B|%2F)+(?:%3D){0,2}$/;
+        const match = format.exec(hash);
+        return match && match[1] !== "00000000-0000-0000-0000-000000000000" ? hash : "";
+      }
+      let fragment = "";
+      function receive() {
+        const fallback = location.hash === "#help";
+        fragment = "";
+        fragment = takeFragment();
+        if (!fragment) {
+          show(fallback ? "help" : "missing");
+        } else if (!/\bAndroid\b/i.test(navigator.userAgent)) {
+          fragment = "";
+          show("desktop");
+        } else {
+          show("ready");
+        }
+      }
+      receive();
+      window.addEventListener("hashchange", receive);
+      translate(!navigator.language.toLowerCase().startsWith("pl"));
+      language.addEventListener("click", () => translate(language.lang === "en"));
+      language.hidden = false;
+      document.getElementById("content").hidden = false;
+      const clear = () => {
+        fragment = "";
+        show("help");
+      };
+      window.addEventListener("pagehide", clear);
+      launch.addEventListener("click", event => {
+        if (!event.isTrusted || !fragment || location.href !== address) return;
+        // Android parses the final #Intent suffix. The original fragment stays encoded for the app.
+        const target = "intent://reset-password" + fragment +
+          "#Intent;scheme=planandplate;package=com.planandplate.app.qa;S.browser_fallback_url=" +
+          encodeURIComponent(address + "#help") + ";end";
+        clear();
+        location.replace(target);
+      });
+    })();
+  </script>
+</body>
+</html>
